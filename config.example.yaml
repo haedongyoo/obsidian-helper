@@ -1,0 +1,11 @@
+vault_path: ~/Library/Mobile Documents/iCloud~md~obsidian/Documents/MyVault
+model: claude-sonnet-4-6
+audiences:
+  - Infrastructure
+  - PMs
+  - Compliance
+  - Development
+  - Portfolio Managers
+max_notes_per_run: 200
+max_tokens_per_run: 1000000
+backups_to_keep: 5
