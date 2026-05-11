@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 import yaml
 
@@ -39,11 +39,6 @@ class Note:
 def _is_icloud_stub_present(md_path: Path) -> bool:
     """iCloud evicts files as `.<name>.icloud` sidecars next to the original."""
     sidecar = md_path.parent / f".{md_path.name}.icloud"
-    return sidecar.exists()
-
-def _has_orphan_icloud_sidecar(parent: Path, name: str) -> bool:
-    """When `<dir>/<name>` doesn't exist on disk but `.<name>.icloud` does."""
-    sidecar = parent / f".{name}.icloud"
     return sidecar.exists()
 
 def scan_vault(root: Path) -> list[Note]:
