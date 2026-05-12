@@ -16,6 +16,7 @@ def test_compute_bridges_finds_pairs():
         _note("b", ["Infra", "PM"]),
         _note("c", ["Infra"]),
         _note("d", ["PM", "Compliance"]),
+        _note("e", ["PM", "Compliance"]),
     ]
     bridges = compute_bridges(notes)
     pairs = sorted(tuple(sorted(b["audiences"])) for b in bridges)

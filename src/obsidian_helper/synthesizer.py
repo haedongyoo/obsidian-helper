@@ -10,7 +10,7 @@ def _note_audiences(n: Note) -> list[str]:
 def _note_summary(n: Note) -> str:
     return str(n.frontmatter.get("helper_summary") or "")
 
-def compute_bridges(notes: list[Note], min_notes: int = 1) -> list[dict]:
+def compute_bridges(notes: list[Note], min_notes: int = 2) -> list[dict]:
     """Group notes by every pair of audiences they share. Return only pairs with >= min_notes."""
     pair_to_notes: dict[tuple[str, str], list[Note]] = defaultdict(list)
     for n in notes:
