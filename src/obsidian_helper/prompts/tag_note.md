@@ -1,4 +1,4 @@
-You are tagging Obsidian notes by audience and concept for a synthesis tool.
+You are tagging Obsidian notes by audience and concept for an Obsidian knowledge-management helper.
 
 Configured audiences (always tag from this list when applicable):
 {audiences}
