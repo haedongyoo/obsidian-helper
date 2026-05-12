@@ -53,6 +53,8 @@ def write_frontmatter(note: Note, new_keys: dict, dry_run: bool, backups_dir: Pa
         existing = _yaml.load(fm_text) or {}
     else:
         existing = {}
+    if not isinstance(existing, dict):
+        existing = {}
     for k, v in new_keys.items():
         existing[k] = v
     new_fm = _dump_yaml(existing)

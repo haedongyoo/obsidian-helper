@@ -52,6 +52,35 @@ def test_make_backup_copies_file(tmp_path: Path):
     make_backup([src], vault_root=tmp_path / "v", backups_dir=bdir)
     assert (bdir / "a.md").read_text() == "hello\n"
 
+def test_write_frontmatter_handles_bom_prefixed_note(tmp_path: Path):
+    """A note with a UTF-8 BOM should be writeable without corrupting it."""
+    p = tmp_path / "n.md"
+    bom = "﻿"
+    p.write_text(bom + "---\ntitle: x\n---\nbody\n", encoding="utf-8")
+    # Read back the way scan_vault does (utf-8-sig strips BOM).
+    text = p.read_text(encoding="utf-8-sig")
+    note = Note.from_text(p, text)
+    write_frontmatter(note, new_keys={"audiences": ["Infra"]}, dry_run=False, backups_dir=tmp_path / "bk")
+    after = p.read_text(encoding="utf-8")
+    # Exactly ONE frontmatter block, body intact, no BOM in output.
+    assert after.count("---\n") == 2  # opening and closing of one block
+    assert "audiences:" in after
+    assert "title: x" in after
+    assert after.endswith("body\n")
+    assert "﻿" not in after
+
+
+def test_write_frontmatter_handles_non_dict_frontmatter(tmp_path: Path):
+    """Frontmatter that parses to a scalar (not a dict) is treated as empty."""
+    p = tmp_path / "n.md"
+    p.write_text("---\njust a string\n---\nbody here\n", encoding="utf-8")
+    note = Note.from_text(p, p.read_text())
+    write_frontmatter(note, new_keys={"audiences": ["X"]}, dry_run=False, backups_dir=tmp_path / "bk")
+    after = p.read_text()
+    assert "audiences:" in after
+    assert "body here\n" in after
+
+
 def test_atomic_write_no_partial_on_crash(tmp_path: Path, monkeypatch):
     """If os.replace is interrupted, original content survives."""
     p = tmp_path / "n.md"

@@ -60,7 +60,7 @@ def scan_vault(root: Path) -> list[Note]:
             continue
         if _is_icloud_stub_present(path):
             continue
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
         note = Note.from_text(path, text)
         if note.frontmatter.get("helper_skip") is True:
             continue
