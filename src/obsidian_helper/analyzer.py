@@ -64,3 +64,17 @@ def analyze_note(
             last_err = e
             time.sleep(2 ** attempt)
     raise RuntimeError(f"analyze_note failed after {max_retries} retries: {last_err}")
+
+GROUP_PROMPT_PATH = Path(__file__).parent / "prompts" / "group_story.md"
+
+def summarize_group(label: str, entries: list[tuple[str, str]], client, model: str) -> str:
+    """entries: [(title, summary), ...]. Returns 3-5 sentence prose."""
+    template = GROUP_PROMPT_PATH.read_text()
+    lines = "\n".join(f"- {t} — {s}" for t, s in entries)
+    prompt = template.format(label=label, lines=lines)
+    msg = client.messages.create(
+        model=model,
+        max_tokens=400,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return msg.content[0].text.strip()

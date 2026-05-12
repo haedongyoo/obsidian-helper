@@ -51,3 +51,15 @@ def test_analyze_note_response_with_prose_around_json():
     note = Note.from_text(Path("/v/x.md"), "body\n")
     result = analyze_note(note, client=client, model="m", audiences=["PM"])
     assert result.audiences == ["PM"]
+
+def test_summarize_group_returns_text(monkeypatch):
+    from obsidian_helper.analyzer import summarize_group
+    class C:
+        class messages:
+            @staticmethod
+            def create(**kw):
+                class M:
+                    content = [type("X", (), {"text": "These notes share a focus on latency."})]
+                return M()
+    text = summarize_group(label="Infrastructure", entries=[("note_a", "summary 1"), ("note_b", "summary 2")], client=C(), model="m")
+    assert "latency" in text
