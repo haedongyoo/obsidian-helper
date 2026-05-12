@@ -1,0 +1,7 @@
+{
+  "audiences": ["Infrastructure", "PMs"],
+  "audience_confidence": {"Infrastructure": 0.9, "PMs": 0.6},
+  "concepts": ["latency-budget", "slo"],
+  "helper_summary": "Defines latency budgets relevant to infra and PMs.",
+  "proposed_audiences": []
+}
