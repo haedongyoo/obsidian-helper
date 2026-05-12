@@ -69,7 +69,7 @@ def sync(full: bool, dry_run: bool, config_path: str):
             "helper_hash": f"sha256:{n.content_hash}",
             "helper_updated": _dt.date.today().isoformat(),
         }
-        write_frontmatter(n, new_keys=new_keys, dry_run=dry_run, backups_dir=backups_dir)
+        write_frontmatter(n, new_keys=new_keys, dry_run=dry_run, backups_dir=backups_dir, vault_root=cfg.vault_path)
         if not dry_run:
             # Store the hash of the post-write content so the next run sees it as unchanged.
             post_write_note = Note.from_text(n.path, n.path.read_text(encoding="utf-8"))

@@ -46,7 +46,7 @@ def _atomic_write(path: Path, text: str) -> None:
         os.fsync(f.fileno())
     os.replace(tmp, path)
 
-def write_frontmatter(note: Note, new_keys: dict, dry_run: bool, backups_dir: Path) -> None:
+def write_frontmatter(note: Note, new_keys: dict, dry_run: bool, backups_dir: Path, vault_root: Path) -> None:
     """Merge new_keys into note's frontmatter, preserving body bytes exactly."""
     fm_text, body = _split_text(note.text)
     if fm_text:
@@ -65,16 +65,10 @@ def write_frontmatter(note: Note, new_keys: dict, dry_run: bool, backups_dir: Pa
         return
     # Backup before mutating.
     if note.path.exists():
-        make_backup([note.path], vault_root=_find_vault_root(note.path), backups_dir=backups_dir)
+        make_backup([note.path], vault_root=vault_root, backups_dir=backups_dir)
     _atomic_write(note.path, new_text)
 
-def _find_vault_root(p: Path) -> Path:
-    """Walk up to the first ancestor whose name doesn't start with a dot.
-    Caller will usually pass vault root explicitly via cli; this is a fallback."""
-    return p.parent
-
 def write_dashboard(audience: str, story: str, dashboards_dir: Path, dry_run: bool) -> None:
-    dashboards_dir.mkdir(parents=True, exist_ok=True)
     out = dashboards_dir / f"{audience}.md"
     body = (
         f"# {audience}\n"
@@ -90,11 +84,11 @@ def write_dashboard(audience: str, story: str, dashboards_dir: Path, dry_run: bo
     )
     if dry_run:
         return
+    dashboards_dir.mkdir(parents=True, exist_ok=True)
     _atomic_write(out, body)
 
 def write_bridges(bridges: list[dict], helper_dir: Path, dry_run: bool) -> None:
     """bridges: list of {audiences: [A, B], story: str, notes: [{title, summary, link}]}"""
-    helper_dir.mkdir(parents=True, exist_ok=True)
     parts = ["# Cross-Audience Bridges\n*Auto-generated.*\n"]
     for b in bridges:
         a, c = b["audiences"]
@@ -103,10 +97,10 @@ def write_bridges(bridges: list[dict], helper_dir: Path, dry_run: bool) -> None:
             parts.append(f"- [[{n['link']}]] — {n['summary']}\n")
     if dry_run:
         return
+    helper_dir.mkdir(parents=True, exist_ok=True)
     _atomic_write(helper_dir / "Bridges.md", "".join(parts))
 
 def write_proposals(proposals: list[dict], helper_dir: Path, dry_run: bool) -> None:
-    helper_dir.mkdir(parents=True, exist_ok=True)
     parts = ["# Proposed Audiences\n*Add approved entries to config.yaml manually.*\n\n"]
     for p in proposals:
         parts.append(f"## {p['name']}\n{p['rationale']}\n\nNotes:\n")
@@ -115,4 +109,5 @@ def write_proposals(proposals: list[dict], helper_dir: Path, dry_run: bool) -> N
         parts.append("\n")
     if dry_run:
         return
+    helper_dir.mkdir(parents=True, exist_ok=True)
     _atomic_write(helper_dir / "Proposed-Audiences.md", "".join(parts))

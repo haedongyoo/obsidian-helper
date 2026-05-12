@@ -6,6 +6,8 @@ dashboards + a Bridges note) back into the vault.
 
 ## Setup
 
+Requires Python 3.11+.
+
 ```bash
 pip install -e ".[dev]"
 cp config.example.yaml config.yaml
